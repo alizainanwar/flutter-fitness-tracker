@@ -6,7 +6,7 @@ A simple Flutter app to track daily activity — steps, calories, active minutes
 
 - Daily stats: steps, calories burned, active minutes
 - Today's workouts list
-- Quick-add a 20 min walk with one tap
+- Log a workout — pick a type and duration, saved on your device
 
 ## Getting Started
 

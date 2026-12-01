@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import '../controllers/fitness_controller.dart';
+import '../widgets/add_workout_sheet.dart';
 import '../widgets/stat_card.dart';
 import '../widgets/workout_tile.dart';
 
@@ -84,7 +85,7 @@ class HomeScreen extends StatelessWidget {
         ),
       ),
       floatingActionButton: FloatingActionButton(
-        onPressed: c.addQuickWalk,
+        onPressed: () => Get.bottomSheet(const AddWorkoutSheet()),
         backgroundColor: const Color(0xFF22C55E),
         child: const Icon(Icons.add, color: Colors.white),
       ),
