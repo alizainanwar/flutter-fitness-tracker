@@ -1,0 +1,93 @@
+import 'package:flutter/material.dart';
+import 'package:get/get.dart';
+import '../controllers/fitness_controller.dart';
+import '../widgets/stat_card.dart';
+import '../widgets/workout_tile.dart';
+
+class HomeScreen extends StatelessWidget {
+  const HomeScreen({super.key});
+
+  @override
+  Widget build(BuildContext context) {
+    final c = Get.find<FitnessController>();
+    return Scaffold(
+      appBar: AppBar(title: const Text('Fitness Tracker')),
+      body: Padding(
+        padding: const EdgeInsets.all(16),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            const Text(
+              'Aaj ki activity',
+              style: TextStyle(
+                fontSize: 20,
+                fontWeight: FontWeight.bold,
+                color: Colors.white,
+              ),
+            ),
+            const SizedBox(height: 14),
+            Obx(
+              () => Row(
+                children: [
+                  Expanded(
+                    child: StatCard(
+                      label: 'Steps',
+                      value: '${c.stepsToday.value}',
+                      unit: 'steps',
+                      icon: Icons.directions_walk,
+                      color: const Color(0xFF3B82F6),
+                    ),
+                  ),
+                  const SizedBox(width: 10),
+                  Expanded(
+                    child: StatCard(
+                      label: 'Calories',
+                      value: '${c.totalCalories}',
+                      unit: 'kcal',
+                      icon: Icons.local_fire_department,
+                      color: const Color(0xFFF97316),
+                    ),
+                  ),
+                  const SizedBox(width: 10),
+                  Expanded(
+                    child: StatCard(
+                      label: 'Active',
+                      value: '${c.totalMinutes}',
+                      unit: 'min',
+                      icon: Icons.timer,
+                      color: const Color(0xFF22C55E),
+                    ),
+                  ),
+                ],
+              ),
+            ),
+            const SizedBox(height: 20),
+            const Text(
+              "Today's Workouts",
+              style: TextStyle(
+                fontSize: 16,
+                fontWeight: FontWeight.bold,
+                color: Colors.white,
+              ),
+            ),
+            const SizedBox(height: 10),
+            Expanded(
+              child: Obx(
+                () => ListView.builder(
+                  itemCount: c.workouts.length,
+                  itemBuilder: (context, i) =>
+                      WorkoutTile(workout: c.workouts[i]),
+                ),
+              ),
+            ),
+          ],
+        ),
+      ),
+      floatingActionButton: FloatingActionButton(
+        onPressed: c.addQuickWalk,
+        backgroundColor: const Color(0xFF22C55E),
+        child: const Icon(Icons.add, color: Colors.white),
+      ),
+    );
+  }
+}
