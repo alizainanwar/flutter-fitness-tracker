@@ -7,6 +7,7 @@ import 'package:get/get.dart';
 import 'package:get_storage/get_storage.dart';
 import 'package:flutter_fitness_tracker/controllers/fitness_controller.dart';
 import 'package:flutter_fitness_tracker/main.dart';
+import 'package:flutter_fitness_tracker/widgets/weekly_chart.dart';
 import 'package:flutter_fitness_tracker/widgets/workout_tile.dart';
 
 void main() {
@@ -57,5 +58,27 @@ void main() {
     await tester.pump(const Duration(seconds: 5));
     // And let the dismiss animation finish, or its ticker leaks.
     await tester.pumpAndSettle();
+  });
+
+  testWidgets('weekly chart shows on home', (tester) async {
+    Get.put(FitnessController());
+    await tester.pumpWidget(const FitnessApp());
+    await tester.pump();
+    expect(find.text('Weekly progress'), findsOneWidget);
+    expect(find.byType(WeeklyChart), findsOneWidget);
+  });
+
+  testWidgets('delete a workout from history', (tester) async {
+    final c = Get.put(FitnessController());
+    await tester.pumpWidget(const FitnessApp());
+    await tester.pump();
+    await tester.tap(find.byIcon(Icons.history));
+    await tester.pumpAndSettle();
+    expect(find.text('Workout history'), findsOneWidget);
+    final before = c.workouts.length;
+    expect(before, greaterThan(0));
+    await tester.tap(find.byIcon(Icons.delete_outline).first);
+    await tester.pumpAndSettle();
+    expect(c.workouts.length, before - 1);
   });
 }

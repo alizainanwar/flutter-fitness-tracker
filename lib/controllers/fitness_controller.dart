@@ -2,6 +2,19 @@ import 'package:get/get.dart';
 import 'package:get_storage/get_storage.dart';
 import '../models/workout.dart';
 
+/// Minutes and calories for one day, used by the weekly chart.
+class DaySummary {
+  final DateTime date;
+  final int minutes;
+  final int calories;
+
+  const DaySummary({
+    required this.date,
+    required this.minutes,
+    required this.calories,
+  });
+}
+
 class FitnessController extends GetxController {
   final _box = GetStorage();
   static const _workoutsKey = 'workouts';
@@ -71,6 +84,40 @@ class FitnessController extends GetxController {
   int get totalMinutes =>
       workouts.fold(0, (sum, w) => sum + w.durationMinutes);
 
+  /// Last 7 days, oldest first, for the weekly chart.
+  List<DaySummary> get last7Days {
+    final now = DateTime.now();
+    final today = DateTime(now.year, now.month, now.day);
+    return List.generate(7, (i) {
+      final day = today.subtract(Duration(days: 6 - i));
+      final dayWorkouts = workouts.where(
+        (w) =>
+            w.date.year == day.year &&
+            w.date.month == day.month &&
+            w.date.day == day.day,
+      );
+      return DaySummary(
+        date: day,
+        minutes: dayWorkouts.fold(0, (s, w) => s + w.durationMinutes),
+        calories: dayWorkouts.fold(0, (s, w) => s + w.calories),
+      );
+    });
+  }
+
+  int get weekMinutes => last7Days.fold(0, (s, d) => s + d.minutes);
+
+  int get weekCalories => last7Days.fold(0, (s, d) => s + d.calories);
+
+  /// Workouts grouped by day, newest day first.
+  Map<DateTime, List<Workout>> get workoutsByDate {
+    final map = <DateTime, List<Workout>>{};
+    for (final w in workouts) {
+      final day = DateTime(w.date.year, w.date.month, w.date.day);
+      map.putIfAbsent(day, () => []).add(w);
+    }
+    return map;
+  }
+
   void addWorkout(String type, int durationMinutes) {
     final rate = caloriesPerMinute[type] ?? 5;
     workouts.insert(
@@ -85,6 +132,11 @@ class FitnessController extends GetxController {
     );
     _saveWorkouts();
     Get.snackbar('Workout added', '$type • $durationMinutes min');
+  }
+
+  void deleteWorkout(String id) {
+    workouts.removeWhere((w) => w.id == id);
+    _saveWorkouts();
   }
 
   void _saveWorkouts() {

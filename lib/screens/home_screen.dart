@@ -1,8 +1,10 @@
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import '../controllers/fitness_controller.dart';
+import '../screens/history_screen.dart';
 import '../widgets/add_workout_sheet.dart';
 import '../widgets/stat_card.dart';
+import '../widgets/weekly_chart.dart';
 import '../widgets/workout_tile.dart';
 
 class HomeScreen extends StatelessWidget {
@@ -12,8 +14,17 @@ class HomeScreen extends StatelessWidget {
   Widget build(BuildContext context) {
     final c = Get.find<FitnessController>();
     return Scaffold(
-      appBar: AppBar(title: const Text('Fitness Tracker')),
-      body: Padding(
+      appBar: AppBar(
+        title: const Text('Fitness Tracker'),
+        actions: [
+          IconButton(
+            onPressed: () => Get.to(() => const HistoryScreen()),
+            icon: const Icon(Icons.history),
+            tooltip: 'Workout history',
+          ),
+        ],
+      ),
+      body: SingleChildScrollView(
         padding: const EdgeInsets.all(16),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
@@ -63,6 +74,14 @@ class HomeScreen extends StatelessWidget {
               ),
             ),
             const SizedBox(height: 20),
+            Obx(
+              () => WeeklyChart(
+                days: c.last7Days,
+                weekMinutes: c.weekMinutes,
+                weekCalories: c.weekCalories,
+              ),
+            ),
+            const SizedBox(height: 20),
             const Text(
               "Today's Workouts",
               style: TextStyle(
@@ -72,13 +91,13 @@ class HomeScreen extends StatelessWidget {
               ),
             ),
             const SizedBox(height: 10),
-            Expanded(
-              child: Obx(
-                () => ListView.builder(
-                  itemCount: c.workouts.length,
-                  itemBuilder: (context, i) =>
-                      WorkoutTile(workout: c.workouts[i]),
-                ),
+            Obx(
+              () => ListView.builder(
+                shrinkWrap: true,
+                physics: const NeverScrollableScrollPhysics(),
+                itemCount: c.workouts.length,
+                itemBuilder: (context, i) =>
+                    WorkoutTile(workout: c.workouts[i]),
               ),
             ),
           ],

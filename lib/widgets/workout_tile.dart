@@ -3,8 +3,9 @@ import '../models/workout.dart';
 
 class WorkoutTile extends StatelessWidget {
   final Workout workout;
+  final VoidCallback? onDelete;
 
-  const WorkoutTile({super.key, required this.workout});
+  const WorkoutTile({super.key, required this.workout, this.onDelete});
 
   IconData get _icon {
     switch (workout.type) {
@@ -46,12 +47,24 @@ class WorkoutTile extends StatelessWidget {
           '${workout.durationMinutes} min',
           style: const TextStyle(color: Colors.grey),
         ),
-        trailing: Text(
-          '${workout.calories} kcal',
-          style: const TextStyle(
-            color: Color(0xFF22C55E),
-            fontWeight: FontWeight.bold,
-          ),
+        trailing: Row(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Text(
+              '${workout.calories} kcal',
+              style: const TextStyle(
+                color: Color(0xFF22C55E),
+                fontWeight: FontWeight.bold,
+              ),
+            ),
+            if (onDelete != null)
+              IconButton(
+                onPressed: onDelete,
+                icon: const Icon(Icons.delete_outline),
+                color: Colors.grey,
+                tooltip: 'Delete workout',
+              ),
+          ],
         ),
       ),
     );
