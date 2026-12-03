@@ -6,9 +6,8 @@ import '../theme/app_colors.dart';
 
 /// Hero activity rings (Dribbble / Apple Health style): three
 /// concentric rings — Steps, Calories, Active minutes — each sweeping
-/// toward its daily goal. The rings sit on the left and the three
-/// stat rows on the right, in one row. The hero number (steps) sits
-/// in the middle of the rings.
+/// toward its daily goal. Big rings on top, a legend row below.
+/// The hero number (steps) sits in the middle of the rings.
 class ActivityRings extends StatelessWidget {
   const ActivityRings({
     super.key,
@@ -73,11 +72,11 @@ class ActivityRings extends StatelessWidget {
         duration: const Duration(milliseconds: 1200),
         curve: Curves.easeOutCubic,
         builder: (context, anim, child) {
-          return Row(
+          return Column(
             children: [
               SizedBox(
-                width: 140,
-                height: 140,
+                width: 180,
+                height: 180,
                 child: CustomPaint(
                   painter: _RingsPainter(rings, anim),
                   child: Center(
@@ -88,7 +87,7 @@ class ActivityRings extends StatelessWidget {
                           '${(steps * anim).round()}',
                           style: const TextStyle(
                             color: AppColors.text,
-                            fontSize: 22,
+                            fontSize: 30,
                             fontWeight: FontWeight.w800,
                           ),
                         ),
@@ -96,7 +95,7 @@ class ActivityRings extends StatelessWidget {
                           'steps',
                           style: TextStyle(
                             color: AppColors.textSecondary,
-                            fontSize: 11,
+                            fontSize: 12,
                           ),
                         ),
                       ],
@@ -104,52 +103,41 @@ class ActivityRings extends StatelessWidget {
                   ),
                 ),
               ),
-              const SizedBox(width: 16),
-              Expanded(
-                child: Column(
-                  mainAxisAlignment: MainAxisAlignment.center,
-                  children: rings.map((r) {
-                    return Padding(
-                      padding: const EdgeInsets.symmetric(vertical: 7),
-                      child: Row(
-                        children: [
-                          Container(
-                            padding: const EdgeInsets.all(7),
-                            decoration: BoxDecoration(
-                              color: r.color.withValues(alpha: 0.12),
-                              shape: BoxShape.circle,
-                            ),
-                            child: Icon(r.icon, color: r.color, size: 18),
+              const SizedBox(height: 16),
+              Row(
+                children: rings.map((r) {
+                  return Expanded(
+                    child: Column(
+                      children: [
+                        Container(
+                          padding: const EdgeInsets.all(8),
+                          decoration: BoxDecoration(
+                            color: r.color.withValues(alpha: 0.12),
+                            shape: BoxShape.circle,
                           ),
-                          const SizedBox(width: 10),
-                          Expanded(
-                            child: Column(
-                              crossAxisAlignment: CrossAxisAlignment.start,
-                              children: [
-                                Text(
-                                  r.label,
-                                  style: const TextStyle(
-                                    color: AppColors.text,
-                                    fontSize: 13,
-                                    fontWeight: FontWeight.w600,
-                                  ),
-                                ),
-                                const SizedBox(height: 1),
-                                Text(
-                                  '${r.value} / ${r.goal}',
-                                  style: const TextStyle(
-                                    color: AppColors.textSecondary,
-                                    fontSize: 12,
-                                  ),
-                                ),
-                              ],
-                            ),
+                          child: Icon(r.icon, color: r.color, size: 18),
+                        ),
+                        const SizedBox(height: 6),
+                        Text(
+                          r.label,
+                          style: const TextStyle(
+                            color: AppColors.text,
+                            fontSize: 12,
+                            fontWeight: FontWeight.w600,
                           ),
-                        ],
-                      ),
-                    );
-                  }).toList(),
-                ),
+                        ),
+                        const SizedBox(height: 1),
+                        Text(
+                          '${r.value} / ${r.goal}',
+                          style: const TextStyle(
+                            color: AppColors.textSecondary,
+                            fontSize: 11,
+                          ),
+                        ),
+                      ],
+                    ),
+                  );
+                }).toList(),
               ),
             ],
           );

@@ -7,6 +7,7 @@ import '../screens/monthly_screen.dart';
 import '../theme/app_colors.dart';
 import '../widgets/activity_rings.dart';
 import '../widgets/month_summary_card.dart';
+import '../widgets/stat_card.dart';
 import '../widgets/add_workout_sheet.dart';
 import '../widgets/stopwatch_card.dart';
 import '../widgets/weekly_chart.dart';
@@ -83,8 +84,8 @@ class HomeScreen extends StatelessWidget {
               ),
             ),
             const SizedBox(height: 18),
-            // Hero: rings on the left, the three stat rows on the
-            // right, in one row. stepsToday reads the per-day steps
+            // Hero: big rings on top, legend below, then the three
+            // stat cards in a row. stepsToday reads the per-day steps
             // map, so the Obx rebuilds when today's steps change.
             Obx(
               () => ActivityRings(
@@ -95,6 +96,60 @@ class HomeScreen extends StatelessWidget {
                 activeMinutes: c.todayMinutes,
                 activeGoal: FitnessController.activeGoal,
               ),
+            ),
+            const SizedBox(height: 16),
+            // Stat cards: the entrance animation wraps the Obx, never
+            // the other way round (GetX improper-use rule).
+            TweenAnimationBuilder<double>(
+              tween: Tween(begin: 0, end: 1),
+              duration: const Duration(milliseconds: 600),
+              curve: Curves.easeOutCubic,
+              builder: (context, anim, child) {
+                return Opacity(
+                  opacity: anim,
+                  child: Transform.translate(
+                    offset: Offset(0, 12 * (1 - anim)),
+                    child: Obx(() {
+                      final steps = c.stepsToday;
+                      final calories = c.todayCalories;
+                      final minutes = c.todayMinutes;
+                      return Row(
+                        children: [
+                          Expanded(
+                            child: StatCard(
+                              label: 'Steps',
+                              value: '$steps',
+                              unit: '',
+                              icon: Icons.directions_walk,
+                              color: const Color(0xFF3B82F6),
+                            ),
+                          ),
+                          const SizedBox(width: 12),
+                          Expanded(
+                            child: StatCard(
+                              label: 'Calories',
+                              value: '$calories',
+                              unit: 'kcal',
+                              icon: Icons.local_fire_department,
+                              color: const Color(0xFFF97316),
+                            ),
+                          ),
+                          const SizedBox(width: 12),
+                          Expanded(
+                            child: StatCard(
+                              label: 'Active',
+                              value: '$minutes',
+                              unit: 'min',
+                              icon: Icons.timer,
+                              color: const Color(0xFF22C55E),
+                            ),
+                          ),
+                        ],
+                      );
+                    }),
+                  ),
+                );
+              },
             ),
             const SizedBox(height: 16),
             const StopwatchCard(),
