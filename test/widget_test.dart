@@ -6,6 +6,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:get/get.dart';
 import 'package:get_storage/get_storage.dart';
 import 'package:flutter_fitness_tracker/controllers/fitness_controller.dart';
+import 'package:flutter_fitness_tracker/controllers/stopwatch_controller.dart';
 import 'package:flutter_fitness_tracker/main.dart';
 import 'package:flutter_fitness_tracker/widgets/weekly_chart.dart';
 import 'package:flutter_fitness_tracker/widgets/workout_tile.dart';
@@ -30,6 +31,12 @@ void main() {
 
   tearDown(() {
     Get.reset();
+  });
+
+  // The home screen now has a StopwatchCard, which does
+  // Get.find<StopwatchController>() — register it for every test.
+  setUp(() {
+    Get.put(StopwatchController());
   });
 
   testWidgets('home shows title, stats and workouts', (tester) async {
@@ -66,6 +73,41 @@ void main() {
     await tester.pump();
     expect(find.text('Weekly progress'), findsOneWidget);
     expect(find.byType(WeeklyChart), findsOneWidget);
+  });
+
+  testWidgets('stopwatch starts and shows live time', (tester) async {
+    Get.put(FitnessController());
+    await tester.pumpWidget(const FitnessApp());
+    await tester.pump();
+    expect(find.text('Stopwatch'), findsOneWidget);
+    expect(find.text('00:00.0'), findsOneWidget);
+    await tester.tap(find.text('Start'));
+    await tester.pump(const Duration(milliseconds: 500));
+    // The timer ticked — the display moved past 00:00.0.
+    expect(find.text('00:00.0'), findsNothing);
+    expect(find.text('Pause'), findsOneWidget);
+    // Stop the timer or the test fails on a pending Timer.
+    await tester.tap(find.text('Pause'));
+    await tester.pump();
+  });
+
+  testWidgets('stopwatch log adds a workout', (tester) async {
+    final c = Get.put(FitnessController());
+    await tester.pumpWidget(const FitnessApp());
+    await tester.pump();
+    final before = c.workouts.length;
+    await tester.tap(find.text('Start'));
+    await tester.pump(const Duration(seconds: 2));
+    await tester.tap(find.text('Log it'));
+    await tester.pumpAndSettle();
+    expect(c.workouts.length, before + 1);
+    // Timer reset after logging.
+    expect(find.text('00:00.0'), findsOneWidget);
+    expect(find.text('Workout added'), findsOneWidget);
+    // Let the snackbar's dismiss timer finish, or the test fails on a
+    // pending Timer after the tree is disposed.
+    await tester.pump(const Duration(seconds: 5));
+    await tester.pumpAndSettle();
   });
 
   testWidgets('delete a workout from history', (tester) async {

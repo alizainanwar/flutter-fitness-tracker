@@ -4,6 +4,7 @@ import '../controllers/fitness_controller.dart';
 import '../screens/history_screen.dart';
 import '../widgets/add_workout_sheet.dart';
 import '../widgets/stat_card.dart';
+import '../widgets/stopwatch_card.dart';
 import '../widgets/weekly_chart.dart';
 import '../widgets/workout_tile.dart';
 
@@ -73,6 +74,8 @@ class HomeScreen extends StatelessWidget {
                 ],
               ),
             ),
+            const SizedBox(height: 16),
+            const StopwatchCard(),
             const SizedBox(height: 20),
             Obx(
               () => WeeklyChart(
