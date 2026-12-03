@@ -43,7 +43,9 @@ class FitnessController extends GetxController {
   void onInit() {
     super.onInit();
     final saved = _box.read<List>(_workoutsKey);
-    if (saved != null && saved.isNotEmpty) {
+    if (saved != null) {
+      // Saved list may be empty — that means the user deleted every
+      // workout, so don't seed the demo data again.
       workouts.assignAll(
         saved.map(
           (e) => Workout.fromJson(Map<String, dynamic>.from(e as Map)),
@@ -78,11 +80,24 @@ class FitnessController extends GetxController {
     stepsToday.value = _box.read<int>(_stepsKey) ?? 6500;
   }
 
-  int get totalCalories =>
-      workouts.fold(0, (sum, w) => sum + w.calories);
+  /// Today's workouts, newest first — used by the home stats and list.
+  List<Workout> get todayWorkouts {
+    final now = DateTime.now();
+    return workouts
+        .where(
+          (w) =>
+              w.date.year == now.year &&
+              w.date.month == now.month &&
+              w.date.day == now.day,
+        )
+        .toList();
+  }
 
-  int get totalMinutes =>
-      workouts.fold(0, (sum, w) => sum + w.durationMinutes);
+  int get todayCalories =>
+      todayWorkouts.fold(0, (sum, w) => sum + w.calories);
+
+  int get todayMinutes =>
+      todayWorkouts.fold(0, (sum, w) => sum + w.durationMinutes);
 
   /// Last 7 days, oldest first, for the weekly chart.
   List<DaySummary> get last7Days {

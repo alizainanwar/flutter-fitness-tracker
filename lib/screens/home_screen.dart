@@ -54,7 +54,7 @@ class HomeScreen extends StatelessWidget {
                   Expanded(
                     child: StatCard(
                       label: 'Calories',
-                      value: '${c.totalCalories}',
+                      value: '${c.todayCalories}',
                       unit: 'kcal',
                       icon: Icons.local_fire_department,
                       color: const Color(0xFFF97316),
@@ -64,7 +64,7 @@ class HomeScreen extends StatelessWidget {
                   Expanded(
                     child: StatCard(
                       label: 'Active',
-                      value: '${c.totalMinutes}',
+                      value: '${c.todayMinutes}',
                       unit: 'min',
                       icon: Icons.timer,
                       color: const Color(0xFF22C55E),
@@ -92,19 +92,31 @@ class HomeScreen extends StatelessWidget {
             ),
             const SizedBox(height: 10),
             Obx(
-              () => ListView.builder(
-                shrinkWrap: true,
-                physics: const NeverScrollableScrollPhysics(),
-                itemCount: c.workouts.length,
-                itemBuilder: (context, i) =>
-                    WorkoutTile(workout: c.workouts[i]),
-              ),
+              () {
+                final today = c.todayWorkouts;
+                if (today.isEmpty) {
+                  return const Padding(
+                    padding: EdgeInsets.only(top: 8),
+                    child: Text(
+                      'No workouts yet today — tap + to log one.',
+                      style: TextStyle(color: Colors.grey),
+                    ),
+                  );
+                }
+                return ListView.builder(
+                  shrinkWrap: true,
+                  physics: const NeverScrollableScrollPhysics(),
+                  itemCount: today.length,
+                  itemBuilder: (context, i) =>
+                      WorkoutTile(workout: today[i]),
+                );
+              },
             ),
           ],
         ),
       ),
       floatingActionButton: FloatingActionButton(
-        onPressed: () => Get.bottomSheet(const AddWorkoutSheet()),
+        onPressed: () => Get.bottomSheet(AddWorkoutSheet()),
         backgroundColor: const Color(0xFF22C55E),
         child: const Icon(Icons.add, color: Colors.white),
       ),

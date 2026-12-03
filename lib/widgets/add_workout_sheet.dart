@@ -2,16 +2,13 @@ import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import '../controllers/fitness_controller.dart';
 
-class AddWorkoutSheet extends StatefulWidget {
-  const AddWorkoutSheet({super.key});
+/// Bottom sheet to log a workout. The picked type and duration are small
+/// Rx values, so no StatefulWidget is needed.
+class AddWorkoutSheet extends StatelessWidget {
+  AddWorkoutSheet({super.key});
 
-  @override
-  State<AddWorkoutSheet> createState() => _AddWorkoutSheetState();
-}
-
-class _AddWorkoutSheetState extends State<AddWorkoutSheet> {
-  String _type = 'Running';
-  int _duration = 30;
+  final _type = 'Running'.obs;
+  final _duration = 30.obs;
 
   @override
   Widget build(BuildContext context) {
@@ -35,21 +32,23 @@ class _AddWorkoutSheetState extends State<AddWorkoutSheet> {
             ),
           ),
           const SizedBox(height: 16),
-          Wrap(
-            spacing: 8,
-            children: FitnessController.workoutTypes.map((t) {
-              final selected = t == _type;
-              return ChoiceChip(
-                label: Text(t),
-                selected: selected,
-                onSelected: (_) => setState(() => _type = t),
-                selectedColor: const Color(0xFF22C55E),
-                backgroundColor: const Color(0xFF0B0F19),
-                labelStyle: TextStyle(
-                  color: selected ? Colors.white : Colors.grey,
-                ),
-              );
-            }).toList(),
+          Obx(
+            () => Wrap(
+              spacing: 8,
+              children: FitnessController.workoutTypes.map((t) {
+                final selected = t == _type.value;
+                return ChoiceChip(
+                  label: Text(t),
+                  selected: selected,
+                  onSelected: (_) => _type.value = t,
+                  selectedColor: const Color(0xFF22C55E),
+                  backgroundColor: const Color(0xFF0B0F19),
+                  labelStyle: TextStyle(
+                    color: selected ? Colors.white : Colors.grey,
+                  ),
+                );
+              }).toList(),
+            ),
           ),
           const SizedBox(height: 16),
           Row(
@@ -59,26 +58,28 @@ class _AddWorkoutSheetState extends State<AddWorkoutSheet> {
                 'Duration',
                 style: TextStyle(color: Colors.white),
               ),
-              Row(
-                children: [
-                  IconButton(
-                    onPressed: _duration > 5
-                        ? () => setState(() => _duration -= 5)
-                        : null,
-                    icon: const Icon(Icons.remove, color: Colors.white),
-                  ),
-                  Text(
-                    '$_duration min',
-                    style: const TextStyle(
-                      color: Colors.white,
-                      fontWeight: FontWeight.bold,
+              Obx(
+                () => Row(
+                  children: [
+                    IconButton(
+                      onPressed: _duration.value > 5
+                          ? () => _duration.value -= 5
+                          : null,
+                      icon: const Icon(Icons.remove, color: Colors.white),
                     ),
-                  ),
-                  IconButton(
-                    onPressed: () => setState(() => _duration += 5),
-                    icon: const Icon(Icons.add, color: Colors.white),
-                  ),
-                ],
+                    Text(
+                      '${_duration.value} min',
+                      style: const TextStyle(
+                        color: Colors.white,
+                        fontWeight: FontWeight.bold,
+                      ),
+                    ),
+                    IconButton(
+                      onPressed: () => _duration.value += 5,
+                      icon: const Icon(Icons.add, color: Colors.white),
+                    ),
+                  ],
+                ),
               ),
             ],
           ),
@@ -90,7 +91,7 @@ class _AddWorkoutSheetState extends State<AddWorkoutSheet> {
                 // Close the sheet first, then save — Get.back() would
                 // dismiss the snackbar if it was already showing.
                 Get.back();
-                c.addWorkout(_type, _duration);
+                c.addWorkout(_type.value, _duration.value);
               },
               style: FilledButton.styleFrom(
                 backgroundColor: const Color(0xFF22C55E),
