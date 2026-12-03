@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
+
 import '../controllers/fitness_controller.dart';
+import '../theme/app_colors.dart';
 import '../widgets/workout_tile.dart';
 
 /// Full workout history, grouped by date, with delete on each workout.
@@ -44,7 +46,7 @@ class HistoryScreen extends StatelessWidget {
           return const Center(
             child: Text(
               'No workouts yet',
-              style: TextStyle(color: Colors.grey),
+              style: TextStyle(color: AppColors.textSecondary),
             ),
           );
         }
@@ -71,14 +73,14 @@ class HistoryScreen extends StatelessWidget {
                         style: const TextStyle(
                           fontSize: 16,
                           fontWeight: FontWeight.bold,
-                          color: Colors.white,
+                          color: AppColors.text,
                         ),
                       ),
                       Text(
                         '$minutes min • ${dayWorkouts.length} workouts',
                         style: const TextStyle(
                           fontSize: 12,
-                          color: Colors.grey,
+                          color: AppColors.textSecondary,
                         ),
                       ),
                     ],
@@ -92,7 +94,7 @@ class HistoryScreen extends StatelessWidget {
                       margin: const EdgeInsets.only(bottom: 10),
                       decoration: BoxDecoration(
                         color: Colors.red,
-                        borderRadius: BorderRadius.circular(14),
+                        borderRadius: BorderRadius.circular(20),
                       ),
                       alignment: Alignment.centerRight,
                       padding: const EdgeInsets.only(right: 20),

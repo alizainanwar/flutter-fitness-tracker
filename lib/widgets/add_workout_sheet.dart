@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
+
 import '../controllers/fitness_controller.dart';
+import '../theme/app_colors.dart';
 
 /// Bottom sheet to log a workout. The picked type and duration are small
 /// Rx values, so no StatefulWidget is needed.
@@ -16,7 +18,7 @@ class AddWorkoutSheet extends StatelessWidget {
     return Container(
       padding: const EdgeInsets.all(20),
       decoration: const BoxDecoration(
-        color: Color(0xFF111827),
+        color: AppColors.surface,
         borderRadius: BorderRadius.vertical(top: Radius.circular(20)),
       ),
       child: Column(
@@ -28,7 +30,7 @@ class AddWorkoutSheet extends StatelessWidget {
             style: TextStyle(
               fontSize: 18,
               fontWeight: FontWeight.bold,
-              color: Colors.white,
+              color: AppColors.text,
             ),
           ),
           const SizedBox(height: 16),
@@ -41,10 +43,12 @@ class AddWorkoutSheet extends StatelessWidget {
                   label: Text(t),
                   selected: selected,
                   onSelected: (_) => _type.value = t,
-                  selectedColor: const Color(0xFF22C55E),
-                  backgroundColor: const Color(0xFF0B0F19),
+                  selectedColor: AppColors.primary,
+                  backgroundColor: const Color(0xFFF0F1F3),
                   labelStyle: TextStyle(
-                    color: selected ? Colors.white : Colors.grey,
+                    color: selected
+                        ? Colors.white
+                        : AppColors.textSecondary,
                   ),
                 );
               }).toList(),
@@ -56,7 +60,7 @@ class AddWorkoutSheet extends StatelessWidget {
             children: [
               const Text(
                 'Duration',
-                style: TextStyle(color: Colors.white),
+                style: TextStyle(color: AppColors.text),
               ),
               Obx(
                 () => Row(
@@ -65,18 +69,21 @@ class AddWorkoutSheet extends StatelessWidget {
                       onPressed: _duration.value > 5
                           ? () => _duration.value -= 5
                           : null,
-                      icon: const Icon(Icons.remove, color: Colors.white),
+                      icon: const Icon(
+                        Icons.remove,
+                        color: AppColors.text,
+                      ),
                     ),
                     Text(
                       '${_duration.value} min',
                       style: const TextStyle(
-                        color: Colors.white,
+                        color: AppColors.text,
                         fontWeight: FontWeight.bold,
                       ),
                     ),
                     IconButton(
                       onPressed: () => _duration.value += 5,
-                      icon: const Icon(Icons.add, color: Colors.white),
+                      icon: const Icon(Icons.add, color: AppColors.text),
                     ),
                   ],
                 ),

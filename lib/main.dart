@@ -4,6 +4,7 @@ import 'package:get_storage/get_storage.dart';
 import 'controllers/fitness_controller.dart';
 import 'controllers/stopwatch_controller.dart';
 import 'screens/home_screen.dart';
+import 'theme/app_colors.dart';
 
 void main() async {
   WidgetsFlutterBinding.ensureInitialized();
@@ -21,14 +22,14 @@ class FitnessApp extends StatelessWidget {
     return GetMaterialApp(
       title: 'Fitness Tracker',
       debugShowCheckedModeBanner: false,
-      theme: ThemeData.dark().copyWith(
-        scaffoldBackgroundColor: const Color(0xFF0B0F19),
+      theme: ThemeData.light().copyWith(
+        scaffoldBackgroundColor: AppColors.background,
         appBarTheme: const AppBarTheme(
-          backgroundColor: Color(0xFF0B0F19),
-          foregroundColor: Colors.white,
+          backgroundColor: AppColors.background,
+          foregroundColor: AppColors.text,
         ),
-        colorScheme: const ColorScheme.dark(
-          primary: Color(0xFF22C55E),
+        colorScheme: const ColorScheme.light(
+          primary: AppColors.primary,
         ),
       ),
       home: const HomeScreen(),

@@ -2,6 +2,8 @@ import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
 
+import '../theme/app_colors.dart';
+
 /// Hero activity rings (Dribbble / Apple Health style): three
 /// concentric rings — Steps, Calories, Active minutes — each sweeping
 /// toward its daily goal. The hero number (steps) sits in the middle,
@@ -55,76 +57,91 @@ class ActivityRings extends StatelessWidget {
     return Container(
       padding: const EdgeInsets.all(20),
       decoration: BoxDecoration(
-        color: const Color(0xFF111827),
+        color: AppColors.surface,
         borderRadius: BorderRadius.circular(24),
-        border: Border.all(color: const Color(0xFF202B3D)),
+        border: Border.all(color: AppColors.border),
       ),
-      child: Column(
-        children: [
-          SizedBox(
-            width: 170,
-            height: 170,
-            child: CustomPaint(
-              painter: _RingsPainter(rings),
-              child: Center(
-                child: Column(
-                  mainAxisSize: MainAxisSize.min,
-                  children: [
-                    Text(
-                      '$steps',
-                      style: const TextStyle(
-                        color: Colors.white,
-                        fontSize: 26,
-                        fontWeight: FontWeight.w800,
-                      ),
+      // The rings sweep in from empty and the steps number counts up
+      // when the screen appears (Dribbble / Apple Health style).
+      child: TweenAnimationBuilder<double>(
+        tween: Tween(begin: 0, end: 1),
+        duration: const Duration(milliseconds: 1200),
+        curve: Curves.easeOutCubic,
+        builder: (context, anim, child) {
+          return Column(
+            children: [
+              SizedBox(
+                width: 170,
+                height: 170,
+                child: CustomPaint(
+                  painter: _RingsPainter(rings, anim),
+                  child: Center(
+                    child: Column(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        Text(
+                          '${(steps * anim).round()}',
+                          style: const TextStyle(
+                            color: AppColors.text,
+                            fontSize: 26,
+                            fontWeight: FontWeight.w800,
+                          ),
+                        ),
+                        const Text(
+                          'steps',
+                          style: TextStyle(
+                            color: AppColors.textSecondary,
+                            fontSize: 12,
+                          ),
+                        ),
+                      ],
                     ),
-                    const Text(
-                      'steps',
-                      style: TextStyle(color: Colors.grey, fontSize: 12),
-                    ),
-                  ],
+                  ),
                 ),
               ),
-            ),
-          ),
-          const SizedBox(height: 16),
-          Row(
-            mainAxisAlignment: MainAxisAlignment.spaceAround,
-            children: rings.map((r) {
-              return Column(
-                children: [
-                  Row(
-                    mainAxisSize: MainAxisSize.min,
+              const SizedBox(height: 16),
+              Row(
+                mainAxisAlignment: MainAxisAlignment.spaceAround,
+                children: rings.map((r) {
+                  return Column(
                     children: [
-                      Container(
-                        width: 9,
-                        height: 9,
-                        decoration: BoxDecoration(
-                          color: r.color,
-                          shape: BoxShape.circle,
-                        ),
+                      Row(
+                        mainAxisSize: MainAxisSize.min,
+                        children: [
+                          Container(
+                            width: 9,
+                            height: 9,
+                            decoration: BoxDecoration(
+                              color: r.color,
+                              shape: BoxShape.circle,
+                            ),
+                          ),
+                          const SizedBox(width: 6),
+                          Text(
+                            r.label,
+                            style: const TextStyle(
+                              color: AppColors.text,
+                              fontSize: 13,
+                              fontWeight: FontWeight.w600,
+                            ),
+                          ),
+                        ],
                       ),
-                      const SizedBox(width: 6),
+                      const SizedBox(height: 4),
                       Text(
-                        r.label,
+                        '${r.value} / ${r.goal}',
                         style: const TextStyle(
-                          color: Colors.white,
-                          fontSize: 13,
-                          fontWeight: FontWeight.w600,
+                          color: AppColors.textSecondary,
+                          fontSize: 12,
                         ),
                       ),
                     ],
-                  ),
-                  const SizedBox(height: 4),
-                  Text(
-                    '${r.value} / ${r.goal}',
-                    style: const TextStyle(color: Colors.grey, fontSize: 12),
-                  ),
-                ],
-              );
-            }).toList(),
-          ),
-        ],
+                  );
+                }).toList(),
+              ),
+            ],
+          );
+        },
       ),
     );
   }
@@ -147,9 +164,12 @@ class _Ring {
 }
 
 class _RingsPainter extends CustomPainter {
-  _RingsPainter(this.rings);
+  _RingsPainter(this.rings, this.anim);
 
   final List<_Ring> rings;
+
+  /// Entrance progress 0 → 1: the rings sweep in from empty.
+  final double anim;
 
   @override
   void paint(Canvas canvas, Size size) {
@@ -169,17 +189,19 @@ class _RingsPainter extends CustomPainter {
         center,
         radius,
         Paint()
-          ..color = Colors.white.withValues(alpha: 0.08)
+          ..color = AppColors.ringTrack
           ..style = PaintingStyle.stroke
           ..strokeWidth = stroke
           ..strokeCap = StrokeCap.round,
       );
-      // Progress arc, starting at the top.
-      if (r.progress > 0) {
+      // Progress arc, starting at the top, scaled by the entrance
+      // animation so the rings sweep in from empty.
+      final sweep = r.progress * anim;
+      if (sweep > 0) {
         canvas.drawArc(
           Rect.fromCircle(center: center, radius: radius),
           -math.pi / 2,
-          r.progress * 2 * math.pi,
+          sweep * 2 * math.pi,
           false,
           Paint()
             ..color = r.color

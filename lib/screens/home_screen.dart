@@ -3,6 +3,7 @@ import 'package:get/get.dart';
 
 import '../controllers/fitness_controller.dart';
 import '../screens/history_screen.dart';
+import '../theme/app_colors.dart';
 import '../widgets/activity_rings.dart';
 import '../widgets/add_workout_sheet.dart';
 import '../widgets/stat_card.dart';
@@ -64,13 +65,16 @@ class HomeScreen extends StatelessWidget {
               style: const TextStyle(
                 fontSize: 26,
                 fontWeight: FontWeight.w800,
-                color: Colors.white,
+                color: AppColors.text,
               ),
             ),
             const SizedBox(height: 4),
             Text(
               _today(),
-              style: const TextStyle(fontSize: 14, color: Colors.grey),
+              style: const TextStyle(
+                fontSize: 14,
+                color: AppColors.textSecondary,
+              ),
             ),
             const SizedBox(height: 18),
             Obx(
@@ -84,40 +88,57 @@ class HomeScreen extends StatelessWidget {
               ),
             ),
             const SizedBox(height: 16),
-            Obx(
-              () => Row(
-                children: [
-                  Expanded(
-                    child: StatCard(
-                      label: 'Steps',
-                      value: '${c.stepsToday.value}',
-                      unit: 'steps',
-                      icon: Icons.directions_walk,
-                      color: const Color(0xFF3B82F6),
+            // Stat cards fade and slide up when the screen appears.
+            // The animation wraps the Obx (not the other way round):
+            // reading observables inside the animation builder would
+            // be an improper GetX use — the Obx must read them directly.
+            TweenAnimationBuilder<double>(
+              tween: Tween(begin: 0, end: 1),
+              duration: const Duration(milliseconds: 600),
+              curve: Curves.easeOutCubic,
+              builder: (context, anim, child) {
+                return Opacity(
+                  opacity: anim,
+                  child: Transform.translate(
+                    offset: Offset(0, 12 * (1 - anim)),
+                    child: Obx(
+                      () => Row(
+                        children: [
+                          Expanded(
+                            child: StatCard(
+                              label: 'Steps',
+                              value: '${c.stepsToday.value}',
+                              unit: 'steps',
+                              icon: Icons.directions_walk,
+                              color: const Color(0xFF3B82F6),
+                            ),
+                          ),
+                          const SizedBox(width: 10),
+                          Expanded(
+                            child: StatCard(
+                              label: 'Calories',
+                              value: '${c.todayCalories}',
+                              unit: 'kcal',
+                              icon: Icons.local_fire_department,
+                              color: const Color(0xFFF97316),
+                            ),
+                          ),
+                          const SizedBox(width: 10),
+                          Expanded(
+                            child: StatCard(
+                              label: 'Active',
+                              value: '${c.todayMinutes}',
+                              unit: 'min',
+                              icon: Icons.timer,
+                              color: const Color(0xFF22C55E),
+                            ),
+                          ),
+                        ],
+                      ),
                     ),
                   ),
-                  const SizedBox(width: 10),
-                  Expanded(
-                    child: StatCard(
-                      label: 'Calories',
-                      value: '${c.todayCalories}',
-                      unit: 'kcal',
-                      icon: Icons.local_fire_department,
-                      color: const Color(0xFFF97316),
-                    ),
-                  ),
-                  const SizedBox(width: 10),
-                  Expanded(
-                    child: StatCard(
-                      label: 'Active',
-                      value: '${c.todayMinutes}',
-                      unit: 'min',
-                      icon: Icons.timer,
-                      color: const Color(0xFF22C55E),
-                    ),
-                  ),
-                ],
-              ),
+                );
+              },
             ),
             const SizedBox(height: 16),
             const StopwatchCard(),
@@ -135,7 +156,7 @@ class HomeScreen extends StatelessWidget {
               style: TextStyle(
                 fontSize: 16,
                 fontWeight: FontWeight.bold,
-                color: Colors.white,
+                color: AppColors.text,
               ),
             ),
             const SizedBox(height: 10),
@@ -147,7 +168,7 @@ class HomeScreen extends StatelessWidget {
                     padding: EdgeInsets.only(top: 8),
                     child: Text(
                       'No workouts yet today — tap + to log one.',
-                      style: TextStyle(color: Colors.grey),
+                      style: TextStyle(color: AppColors.textSecondary),
                     ),
                   );
                 }

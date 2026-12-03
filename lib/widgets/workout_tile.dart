@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
+
 import '../models/workout.dart';
+import '../theme/app_colors.dart';
 
 class WorkoutTile extends StatelessWidget {
   final Workout workout;
@@ -44,25 +46,25 @@ class WorkoutTile extends StatelessWidget {
     return Container(
       margin: const EdgeInsets.only(bottom: 10),
       decoration: BoxDecoration(
-        color: const Color(0xFF111827),
+        color: AppColors.surface,
         borderRadius: BorderRadius.circular(20),
-        border: Border.all(color: const Color(0xFF202B3D)),
+        border: Border.all(color: AppColors.border),
       ),
       child: ListTile(
         leading: CircleAvatar(
-          backgroundColor: _tint.withValues(alpha: 0.15),
+          backgroundColor: _tint.withValues(alpha: 0.12),
           child: Icon(_icon, color: _tint),
         ),
         title: Text(
           workout.type,
           style: const TextStyle(
-            color: Colors.white,
+            color: AppColors.text,
             fontWeight: FontWeight.w600,
           ),
         ),
         subtitle: Text(
           '${workout.durationMinutes} min',
-          style: const TextStyle(color: Colors.grey),
+          style: const TextStyle(color: AppColors.textSecondary),
         ),
         trailing: Row(
           mainAxisSize: MainAxisSize.min,

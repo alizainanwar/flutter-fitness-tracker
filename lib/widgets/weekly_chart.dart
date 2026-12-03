@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
+
 import '../controllers/fitness_controller.dart';
+import '../theme/app_colors.dart';
 
 /// Simple bar chart of the last 7 days — minutes per day.
 class WeeklyChart extends StatelessWidget {
@@ -25,9 +27,9 @@ class WeeklyChart extends StatelessWidget {
     return Container(
       padding: const EdgeInsets.all(16),
       decoration: BoxDecoration(
-        color: const Color(0xFF111827),
+        color: AppColors.surface,
         borderRadius: BorderRadius.circular(20),
-        border: Border.all(color: const Color(0xFF202B3D)),
+        border: Border.all(color: AppColors.border),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -40,65 +42,83 @@ class WeeklyChart extends StatelessWidget {
                 style: TextStyle(
                   fontSize: 16,
                   fontWeight: FontWeight.bold,
-                  color: Colors.white,
+                  color: AppColors.text,
                 ),
               ),
               Text(
                 '$weekMinutes min • $weekCalories kcal',
-                style: const TextStyle(fontSize: 12, color: Colors.grey),
+                style: const TextStyle(
+                  fontSize: 12,
+                  color: AppColors.textSecondary,
+                ),
               ),
             ],
           ),
           const SizedBox(height: 16),
-          SizedBox(
-            height: 140,
-            child: Row(
-              crossAxisAlignment: CrossAxisAlignment.end,
-              children: days.map((d) {
-                final height = maxMinutes == 0
-                    ? 4.0
-                    : (d.minutes / maxMinutes) * 88 + 4;
-                final isToday = d.date.day == DateTime.now().day &&
-                    d.date.month == DateTime.now().month &&
-                    d.date.year == DateTime.now().year;
-                return Expanded(
-                  child: Column(
-                    mainAxisAlignment: MainAxisAlignment.end,
-                    children: [
-                      if (d.minutes > 0)
-                        Text(
-                          '${d.minutes}',
-                          style: const TextStyle(
-                            fontSize: 11,
-                            color: Colors.grey,
+          // Bars grow from the baseline and the minute labels fade in
+          // when the screen appears.
+          TweenAnimationBuilder<double>(
+            tween: Tween(begin: 0, end: 1),
+            duration: const Duration(milliseconds: 800),
+            curve: Curves.easeOutCubic,
+            builder: (context, anim, child) {
+              return SizedBox(
+                height: 140,
+                child: Row(
+                  crossAxisAlignment: CrossAxisAlignment.end,
+                  children: days.map((d) {
+                    final height = maxMinutes == 0
+                        ? 4.0
+                        : ((d.minutes / maxMinutes) * 88 + 4) * anim;
+                    final isToday = d.date.day == DateTime.now().day &&
+                        d.date.month == DateTime.now().month &&
+                        d.date.year == DateTime.now().year;
+                    return Expanded(
+                      child: Column(
+                        mainAxisAlignment: MainAxisAlignment.end,
+                        children: [
+                          if (d.minutes > 0)
+                            Opacity(
+                              opacity: anim,
+                              child: Text(
+                                '${d.minutes}',
+                                style: const TextStyle(
+                                  fontSize: 11,
+                                  color: AppColors.textSecondary,
+                                ),
+                              ),
+                            ),
+                          const SizedBox(height: 4),
+                          Container(
+                            height: height,
+                            margin: const EdgeInsets.symmetric(horizontal: 4),
+                            decoration: BoxDecoration(
+                              color: isToday
+                                  ? AppColors.primary
+                                  : AppColors.ringTrack,
+                              borderRadius: BorderRadius.circular(6),
+                            ),
                           ),
-                        ),
-                      const SizedBox(height: 4),
-                      Container(
-                        height: height,
-                        margin: const EdgeInsets.symmetric(horizontal: 4),
-                        decoration: BoxDecoration(
-                          color: isToday
-                              ? const Color(0xFF22C55E)
-                              : const Color(0xFF22C55E).withValues(alpha: 0.4),
-                          borderRadius: BorderRadius.circular(6),
-                        ),
+                          const SizedBox(height: 6),
+                          Text(
+                            _weekdays[d.date.weekday - 1],
+                            style: TextStyle(
+                              fontSize: 11,
+                              color: isToday
+                                  ? AppColors.text
+                                  : AppColors.textSecondary,
+                              fontWeight: isToday
+                                  ? FontWeight.bold
+                                  : FontWeight.normal,
+                            ),
+                          ),
+                        ],
                       ),
-                      const SizedBox(height: 6),
-                      Text(
-                        _weekdays[d.date.weekday - 1],
-                        style: TextStyle(
-                          fontSize: 11,
-                          color: isToday ? Colors.white : Colors.grey,
-                          fontWeight:
-                              isToday ? FontWeight.bold : FontWeight.normal,
-                        ),
-                      ),
-                    ],
-                  ),
-                );
-              }).toList(),
-            ),
+                    );
+                  }).toList(),
+                ),
+              );
+            },
           ),
         ],
       ),
