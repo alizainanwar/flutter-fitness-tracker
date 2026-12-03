@@ -75,6 +75,7 @@ class MonthSummaryCard extends StatelessWidget {
                 _stat('${summary.workoutCount}', 'Workouts'),
                 _stat('${summary.totalMinutes}', 'Minutes'),
                 _stat('${summary.totalCalories}', 'Calories'),
+                _stat('${summary.totalSteps}', 'Steps'),
               ],
             ),
           ],

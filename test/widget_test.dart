@@ -92,23 +92,28 @@ void main() {
     final c = Get.put(FitnessController());
     await tester.pumpWidget(const FitnessApp());
     await tester.pump();
-    // Expected totals are computed from the saved workouts, not
-    // hardcoded — earlier tests may have added or deleted workouts
-    // in the same GetStorage, so the count varies by run order.
-    final totalMinutes =
-        c.workouts.fold(0, (s, w) => s + w.durationMinutes);
-    final totalCalories = c.workouts.fold(0, (s, w) => s + w.calories);
-    // All workouts are in the current month, so one summary.
-    expect(c.monthlySummaries.length, 1);
-    expect(c.monthlySummaries.first.workoutCount, c.workouts.length);
-    expect(c.monthlySummaries.first.totalMinutes, totalMinutes);
-    expect(c.monthlySummaries.first.totalCalories, totalCalories);
+    // Expected totals are computed from the saved workouts and the
+    // per-day steps, not hardcoded — earlier tests may have added or
+    // deleted workouts in the same GetStorage, so the count varies
+    // by run order.
+    final now = DateTime.now();
+    final month = c.currentMonthSummary;
+    expect(month, isNotNull);
+    expect(month!.year, now.year);
+    expect(month.month, now.month);
+    final monthWorkouts = c.workoutsForMonth(now.year, now.month);
+    expect(month.workoutCount, monthWorkouts.length);
     expect(
-      c
-          .workoutsForMonth(DateTime.now().year, DateTime.now().month)
-          .length,
-      c.workouts.length,
+      month.totalMinutes,
+      monthWorkouts.fold(0, (s, w) => s + w.durationMinutes),
     );
+    expect(
+      month.totalCalories,
+      monthWorkouts.fold(0, (s, w) => s + w.calories),
+    );
+    expect(month.totalSteps, c.stepsForMonth(now.year, now.month));
+    // Daily steps are stored per day.
+    expect(c.stepsForDay(now), greaterThan(0));
     expect(find.text('This month'), findsOneWidget);
   });
 
