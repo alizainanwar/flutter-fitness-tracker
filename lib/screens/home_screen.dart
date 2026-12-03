@@ -3,8 +3,10 @@ import 'package:get/get.dart';
 
 import '../controllers/fitness_controller.dart';
 import '../screens/history_screen.dart';
+import '../screens/monthly_screen.dart';
 import '../theme/app_colors.dart';
 import '../widgets/activity_rings.dart';
+import '../widgets/month_summary_card.dart';
 import '../widgets/add_workout_sheet.dart';
 import '../widgets/stat_card.dart';
 import '../widgets/stopwatch_card.dart';
@@ -48,6 +50,11 @@ class HomeScreen extends StatelessWidget {
       appBar: AppBar(
         title: const Text('Fitness Tracker'),
         actions: [
+          IconButton(
+            onPressed: () => Get.to(() => const MonthlyScreen()),
+            icon: const Icon(Icons.calendar_month_outlined),
+            tooltip: 'Monthly records',
+          ),
           IconButton(
             onPressed: () => Get.to(() => const HistoryScreen()),
             icon: const Icon(Icons.history),
@@ -151,6 +158,29 @@ class HomeScreen extends StatelessWidget {
               ),
             ),
             const SizedBox(height: 20),
+            Obx(() {
+              final month = c.currentMonthSummary;
+              if (month == null) return const SizedBox.shrink();
+              return Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  const Text(
+                    'This month',
+                    style: TextStyle(
+                      fontSize: 16,
+                      fontWeight: FontWeight.bold,
+                      color: AppColors.text,
+                    ),
+                  ),
+                  const SizedBox(height: 10),
+                  MonthSummaryCard(
+                    summary: month,
+                    onTap: () => Get.to(() => const MonthlyScreen()),
+                  ),
+                  const SizedBox(height: 20),
+                ],
+              );
+            }),
             const Text(
               "Today's Workouts",
               style: TextStyle(

@@ -16,4 +16,11 @@ abstract final class AppColors {
   static const orange = Color(0xFFF97316);
   static const purple = Color(0xFF8B5CF6);
   static const pink = Color(0xFFEC4899);
+
+  /// Soft shadow for white cards on the light background.
+  static const cardShadow = BoxShadow(
+    color: Color(0x0D000000),
+    blurRadius: 16,
+    offset: Offset(0, 6),
+  );
 }

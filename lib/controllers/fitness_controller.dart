@@ -15,6 +15,41 @@ class DaySummary {
   });
 }
 
+/// Totals for one month, used by the monthly records screens.
+class MonthSummary {
+  final int year;
+  final int month;
+  final int workoutCount;
+  final int totalMinutes;
+  final int totalCalories;
+
+  const MonthSummary({
+    required this.year,
+    required this.month,
+    required this.workoutCount,
+    required this.totalMinutes,
+    required this.totalCalories,
+  });
+
+  String get label {
+    const months = [
+      'Jan',
+      'Feb',
+      'Mar',
+      'Apr',
+      'May',
+      'Jun',
+      'Jul',
+      'Aug',
+      'Sep',
+      'Oct',
+      'Nov',
+      'Dec',
+    ];
+    return '${months[month - 1]} $year';
+  }
+}
+
 class FitnessController extends GetxController {
   final _box = GetStorage();
   static const _workoutsKey = 'workouts';
@@ -132,6 +167,59 @@ class FitnessController extends GetxController {
   Map<DateTime, List<Workout>> get workoutsByDate {
     final map = <DateTime, List<Workout>>{};
     for (final w in workouts) {
+      final day = DateTime(w.date.year, w.date.month, w.date.day);
+      map.putIfAbsent(day, () => []).add(w);
+    }
+    return map;
+  }
+
+  /// Monthly records, newest month first. Built from the workouts
+  /// saved in GetStorage, so any month can be looked back at.
+  List<MonthSummary> get monthlySummaries {
+    final byMonth = <String, List<Workout>>{};
+    for (final w in workouts) {
+      byMonth
+          .putIfAbsent('${w.date.year}-${w.date.month}', () => [])
+          .add(w);
+    }
+    final summaries = byMonth.entries.map((e) {
+      final parts = e.key.split('-');
+      final ws = e.value;
+      return MonthSummary(
+        year: int.parse(parts[0]),
+        month: int.parse(parts[1]),
+        workoutCount: ws.length,
+        totalMinutes: ws.fold(0, (s, w) => s + w.durationMinutes),
+        totalCalories: ws.fold(0, (s, w) => s + w.calories),
+      );
+    }).toList();
+    summaries.sort((a, b) {
+      if (a.year != b.year) return b.year.compareTo(a.year);
+      return b.month.compareTo(a.month);
+    });
+    return summaries;
+  }
+
+  /// This month's totals, for the home "This month" card.
+  MonthSummary? get currentMonthSummary {
+    final now = DateTime.now();
+    final match = monthlySummaries.where(
+      (m) => m.year == now.year && m.month == now.month,
+    );
+    return match.isEmpty ? null : match.first;
+  }
+
+  /// All workouts of one month, newest first.
+  List<Workout> workoutsForMonth(int year, int month) {
+    return workouts
+        .where((w) => w.date.year == year && w.date.month == month)
+        .toList();
+  }
+
+  /// One month's workouts grouped by day, newest day first.
+  Map<DateTime, List<Workout>> workoutsByDateForMonth(int year, int month) {
+    final map = <DateTime, List<Workout>>{};
+    for (final w in workoutsForMonth(year, month)) {
       final day = DateTime(w.date.year, w.date.month, w.date.day);
       map.putIfAbsent(day, () => []).add(w);
     }

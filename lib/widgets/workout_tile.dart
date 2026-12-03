@@ -49,6 +49,7 @@ class WorkoutTile extends StatelessWidget {
         color: AppColors.surface,
         borderRadius: BorderRadius.circular(20),
         border: Border.all(color: AppColors.border),
+        boxShadow: const [AppColors.cardShadow],
       ),
       child: ListTile(
         leading: CircleAvatar(

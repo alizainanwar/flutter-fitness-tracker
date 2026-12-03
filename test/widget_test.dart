@@ -88,6 +88,41 @@ void main() {
     expect(find.text('6500 / 10000'), findsOneWidget);
   });
 
+  testWidgets('monthly records show this month totals', (tester) async {
+    final c = Get.put(FitnessController());
+    await tester.pumpWidget(const FitnessApp());
+    await tester.pump();
+    // Expected totals are computed from the saved workouts, not
+    // hardcoded — earlier tests may have added or deleted workouts
+    // in the same GetStorage, so the count varies by run order.
+    final totalMinutes =
+        c.workouts.fold(0, (s, w) => s + w.durationMinutes);
+    final totalCalories = c.workouts.fold(0, (s, w) => s + w.calories);
+    // All workouts are in the current month, so one summary.
+    expect(c.monthlySummaries.length, 1);
+    expect(c.monthlySummaries.first.workoutCount, c.workouts.length);
+    expect(c.monthlySummaries.first.totalMinutes, totalMinutes);
+    expect(c.monthlySummaries.first.totalCalories, totalCalories);
+    expect(
+      c
+          .workoutsForMonth(DateTime.now().year, DateTime.now().month)
+          .length,
+      c.workouts.length,
+    );
+    expect(find.text('This month'), findsOneWidget);
+  });
+
+  testWidgets('calendar icon opens monthly records', (tester) async {
+    Get.put(FitnessController());
+    await tester.pumpWidget(const FitnessApp());
+    await tester.pump();
+    await tester.ensureVisible(find.byIcon(Icons.calendar_month_outlined));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byIcon(Icons.calendar_month_outlined));
+    await tester.pumpAndSettle();
+    expect(find.text('Monthly records'), findsOneWidget);
+  });
+
   testWidgets('stopwatch starts and shows live time', (tester) async {
     Get.put(FitnessController());
     await tester.pumpWidget(const FitnessApp());

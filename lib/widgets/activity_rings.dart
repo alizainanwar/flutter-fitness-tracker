@@ -60,6 +60,7 @@ class ActivityRings extends StatelessWidget {
         color: AppColors.surface,
         borderRadius: BorderRadius.circular(24),
         border: Border.all(color: AppColors.border),
+        boxShadow: const [AppColors.cardShadow],
       ),
       // The rings sweep in from empty and the steps number counts up
       // when the screen appears (Dribbble / Apple Health style).
