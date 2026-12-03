@@ -8,6 +8,7 @@ import 'package:get_storage/get_storage.dart';
 import 'package:flutter_fitness_tracker/controllers/fitness_controller.dart';
 import 'package:flutter_fitness_tracker/controllers/stopwatch_controller.dart';
 import 'package:flutter_fitness_tracker/main.dart';
+import 'package:flutter_fitness_tracker/widgets/activity_rings.dart';
 import 'package:flutter_fitness_tracker/widgets/weekly_chart.dart';
 import 'package:flutter_fitness_tracker/widgets/workout_tile.dart';
 
@@ -75,12 +76,28 @@ void main() {
     expect(find.byType(WeeklyChart), findsOneWidget);
   });
 
+  testWidgets('activity rings show on home', (tester) async {
+    Get.put(FitnessController());
+    await tester.pumpWidget(const FitnessApp());
+    await tester.pump();
+    expect(find.byType(ActivityRings), findsOneWidget);
+    // Rings legend: each metric against its daily goal.
+    expect(find.text('Steps'), findsWidgets);
+    expect(find.text('Calories'), findsWidgets);
+    expect(find.text('Active'), findsWidgets);
+    expect(find.text('6500 / 10000'), findsOneWidget);
+  });
+
   testWidgets('stopwatch starts and shows live time', (tester) async {
     Get.put(FitnessController());
     await tester.pumpWidget(const FitnessApp());
     await tester.pump();
     expect(find.text('Stopwatch'), findsOneWidget);
     expect(find.text('00:00.0'), findsOneWidget);
+    // The rings hero pushed the stopwatch below the fold — scroll it
+    // into view before tapping.
+    await tester.ensureVisible(find.text('Start'));
+    await tester.pumpAndSettle();
     await tester.tap(find.text('Start'));
     await tester.pump(const Duration(milliseconds: 500));
     // The timer ticked — the display moved past 00:00.0.
@@ -96,6 +113,8 @@ void main() {
     await tester.pumpWidget(const FitnessApp());
     await tester.pump();
     final before = c.workouts.length;
+    await tester.ensureVisible(find.text('Start'));
+    await tester.pumpAndSettle();
     await tester.tap(find.text('Start'));
     await tester.pump(const Duration(seconds: 2));
     await tester.tap(find.text('Log it'));

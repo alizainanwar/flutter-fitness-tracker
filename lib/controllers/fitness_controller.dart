@@ -36,6 +36,11 @@ class FitnessController extends GetxController {
     'Walking': 5,
   };
 
+  /// Daily goals shown by the activity rings.
+  static const stepsGoal = 10000;
+  static const caloriesGoal = 500;
+  static const activeGoal = 30;
+
   final workouts = <Workout>[].obs;
   final stepsToday = 6500.obs;
 

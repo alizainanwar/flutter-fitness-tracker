@@ -1,7 +1,9 @@
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
+
 import '../controllers/fitness_controller.dart';
 import '../screens/history_screen.dart';
+import '../widgets/activity_rings.dart';
 import '../widgets/add_workout_sheet.dart';
 import '../widgets/stat_card.dart';
 import '../widgets/stopwatch_card.dart';
@@ -10,6 +12,33 @@ import '../widgets/workout_tile.dart';
 
 class HomeScreen extends StatelessWidget {
   const HomeScreen({super.key});
+
+  String _greeting() {
+    final h = DateTime.now().hour;
+    if (h < 12) return 'Good morning';
+    if (h < 17) return 'Good afternoon';
+    return 'Good evening';
+  }
+
+  String _today() {
+    const months = [
+      'Jan',
+      'Feb',
+      'Mar',
+      'Apr',
+      'May',
+      'Jun',
+      'Jul',
+      'Aug',
+      'Sep',
+      'Oct',
+      'Nov',
+      'Dec',
+    ];
+    const days = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'];
+    final now = DateTime.now();
+    return '${days[now.weekday - 1]}, ${now.day} ${months[now.month - 1]}';
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -30,15 +59,31 @@ class HomeScreen extends StatelessWidget {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            const Text(
-              'Aaj ki activity',
-              style: TextStyle(
-                fontSize: 20,
-                fontWeight: FontWeight.bold,
+            Text(
+              _greeting(),
+              style: const TextStyle(
+                fontSize: 26,
+                fontWeight: FontWeight.w800,
                 color: Colors.white,
               ),
             ),
-            const SizedBox(height: 14),
+            const SizedBox(height: 4),
+            Text(
+              _today(),
+              style: const TextStyle(fontSize: 14, color: Colors.grey),
+            ),
+            const SizedBox(height: 18),
+            Obx(
+              () => ActivityRings(
+                steps: c.stepsToday.value,
+                stepsGoal: FitnessController.stepsGoal,
+                calories: c.todayCalories,
+                caloriesGoal: FitnessController.caloriesGoal,
+                activeMinutes: c.todayMinutes,
+                activeGoal: FitnessController.activeGoal,
+              ),
+            ),
+            const SizedBox(height: 16),
             Obx(
               () => Row(
                 children: [

@@ -22,19 +22,36 @@ class WorkoutTile extends StatelessWidget {
     }
   }
 
+  /// Each workout type gets its own tint, Dribbble style — the icon
+  /// chip is coloured by the activity, not all green.
+  Color get _tint {
+    switch (workout.type) {
+      case 'Running':
+        return const Color(0xFF3B82F6);
+      case 'Cycling':
+        return const Color(0xFF8B5CF6);
+      case 'Gym':
+        return const Color(0xFFF97316);
+      case 'Yoga':
+        return const Color(0xFFEC4899);
+      default:
+        return const Color(0xFF22C55E);
+    }
+  }
+
   @override
   Widget build(BuildContext context) {
     return Container(
       margin: const EdgeInsets.only(bottom: 10),
       decoration: BoxDecoration(
         color: const Color(0xFF111827),
-        borderRadius: BorderRadius.circular(14),
+        borderRadius: BorderRadius.circular(20),
         border: Border.all(color: const Color(0xFF202B3D)),
       ),
       child: ListTile(
         leading: CircleAvatar(
-          backgroundColor: const Color(0xFF22C55E).withValues(alpha: 0.15),
-          child: Icon(_icon, color: const Color(0xFF22C55E)),
+          backgroundColor: _tint.withValues(alpha: 0.15),
+          child: Icon(_icon, color: _tint),
         ),
         title: Text(
           workout.type,
@@ -52,8 +69,8 @@ class WorkoutTile extends StatelessWidget {
           children: [
             Text(
               '${workout.calories} kcal',
-              style: const TextStyle(
-                color: Color(0xFF22C55E),
+              style: TextStyle(
+                color: _tint,
                 fontWeight: FontWeight.bold,
               ),
             ),
