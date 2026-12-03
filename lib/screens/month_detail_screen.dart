@@ -43,9 +43,8 @@ class MonthDetailScreen extends StatelessWidget {
     return Scaffold(
       appBar: AppBar(title: Text(summary.label)),
       body: Obx(() {
+        final days = c.daysInMonth(summary.year, summary.month);
         final grouped = c.workoutsByDateForMonth(summary.year, summary.month);
-        final days = grouped.keys.toList()
-          ..sort((a, b) => b.compareTo(a));
         return ListView.builder(
           padding: const EdgeInsets.all(16),
           itemCount: days.length + 1,
@@ -57,7 +56,7 @@ class MonthDetailScreen extends StatelessWidget {
               );
             }
             final day = days[i - 1];
-            final dayWorkouts = grouped[day]!;
+            final dayWorkouts = grouped[day] ?? [];
             final minutes = dayWorkouts.fold(
               0,
               (s, w) => s + w.durationMinutes,
@@ -92,6 +91,17 @@ class MonthDetailScreen extends StatelessWidget {
                   (w) => WorkoutTile(
                     workout: w,
                     onDelete: () => c.deleteWorkout(w.id),
+                  ),
+                ),
+                // Daily steps for this day, from the per-day record.
+                Padding(
+                  padding: const EdgeInsets.only(top: 2, bottom: 8, left: 4),
+                  child: Text(
+                    '${c.stepsForDay(day)} steps',
+                    style: const TextStyle(
+                      fontSize: 12,
+                      color: AppColors.textSecondary,
+                    ),
                   ),
                 ),
               ],

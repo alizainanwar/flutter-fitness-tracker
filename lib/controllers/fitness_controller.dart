@@ -22,6 +22,7 @@ class MonthSummary {
   final int workoutCount;
   final int totalMinutes;
   final int totalCalories;
+  final int totalSteps;
 
   const MonthSummary({
     required this.year,
@@ -29,6 +30,7 @@ class MonthSummary {
     required this.workoutCount,
     required this.totalMinutes,
     required this.totalCalories,
+    required this.totalSteps,
   });
 
   String get label {
@@ -53,7 +55,7 @@ class MonthSummary {
 class FitnessController extends GetxController {
   final _box = GetStorage();
   static const _workoutsKey = 'workouts';
-  static const _stepsKey = 'steps';
+  static const _stepsKey = 'steps_by_day';
 
   static const workoutTypes = [
     'Running',
@@ -77,7 +79,36 @@ class FitnessController extends GetxController {
   static const activeGoal = 30;
 
   final workouts = <Workout>[].obs;
-  final stepsToday = 6500.obs;
+
+  /// Steps per day, keyed by 'yyyy-MM-dd'. Saved in GetStorage, so
+  /// daily and monthly step records are both available.
+  final stepsByDay = <String, int>{}.obs;
+
+  String _dayKey(DateTime d) =>
+      '${d.year}-${d.month.toString().padLeft(2, '0')}-${d.day.toString().padLeft(2, '0')}';
+
+  /// Today's steps.
+  int get stepsToday => stepsByDay[_dayKey(DateTime.now())] ?? 0;
+
+  /// Steps on one day.
+  int stepsForDay(DateTime day) => stepsByDay[_dayKey(day)] ?? 0;
+
+  /// Total steps in one month.
+  int stepsForMonth(int year, int month) {
+    return stepsByDay.entries
+        .where((e) {
+          final parts = e.key.split('-');
+          return int.parse(parts[0]) == year &&
+              int.parse(parts[1]) == month;
+        })
+        .fold(0, (s, e) => s + e.value);
+  }
+
+  /// Record today's steps (also used by the demo seed).
+  void setStepsToday(int steps) {
+    stepsByDay[_dayKey(DateTime.now())] = steps;
+    _saveSteps();
+  }
 
   @override
   void onInit() {
@@ -117,7 +148,23 @@ class FitnessController extends GetxController {
       ]);
       _saveWorkouts();
     }
-    stepsToday.value = _box.read<int>(_stepsKey) ?? 6500;
+    final savedSteps = _box.read<Map>(_stepsKey);
+    if (savedSteps != null) {
+      stepsByDay.assignAll(
+        savedSteps.map(
+          (k, v) => MapEntry(k as String, (v as num).toInt()),
+        ),
+      );
+    } else {
+      // Seed the last 7 days with demo steps so the daily and
+      // monthly step records have something to show.
+      final now = DateTime.now();
+      const demo = [6500, 8200, 5400, 9100, 7300, 6100, 8800];
+      for (var i = 0; i < demo.length; i++) {
+        stepsByDay[_dayKey(now.subtract(Duration(days: i)))] = demo[i];
+      }
+      _saveSteps();
+    }
   }
 
   /// Today's workouts, newest first — used by the home stats and list.
@@ -174,23 +221,31 @@ class FitnessController extends GetxController {
   }
 
   /// Monthly records, newest month first. Built from the workouts
-  /// saved in GetStorage, so any month can be looked back at.
+  /// and the daily steps saved in GetStorage, so any month can be
+  /// looked back at. A month appears if it has workouts or steps.
   List<MonthSummary> get monthlySummaries {
-    final byMonth = <String, List<Workout>>{};
+    final keys = <String>{};
     for (final w in workouts) {
-      byMonth
-          .putIfAbsent('${w.date.year}-${w.date.month}', () => [])
-          .add(w);
+      keys.add('${w.date.year}-${w.date.month}');
     }
-    final summaries = byMonth.entries.map((e) {
-      final parts = e.key.split('-');
-      final ws = e.value;
+    for (final k in stepsByDay.keys) {
+      final parts = k.split('-');
+      keys.add('${int.parse(parts[0])}-${int.parse(parts[1])}');
+    }
+    final summaries = keys.map((key) {
+      final parts = key.split('-');
+      final year = int.parse(parts[0]);
+      final month = int.parse(parts[1]);
+      final ws = workouts.where(
+        (w) => w.date.year == year && w.date.month == month,
+      );
       return MonthSummary(
-        year: int.parse(parts[0]),
-        month: int.parse(parts[1]),
+        year: year,
+        month: month,
         workoutCount: ws.length,
         totalMinutes: ws.fold(0, (s, w) => s + w.durationMinutes),
         totalCalories: ws.fold(0, (s, w) => s + w.calories),
+        totalSteps: stepsForMonth(year, month),
       );
     }).toList();
     summaries.sort((a, b) {
@@ -226,6 +281,24 @@ class FitnessController extends GetxController {
     return map;
   }
 
+  /// Days in one month that have workouts or steps, newest first —
+  /// so a day with steps but no workout still shows its step record.
+  List<DateTime> daysInMonth(int year, int month) {
+    final days = <DateTime>{};
+    for (final w in workoutsForMonth(year, month)) {
+      days.add(DateTime(w.date.year, w.date.month, w.date.day));
+    }
+    for (final key in stepsByDay.keys) {
+      final parts = key.split('-');
+      final y = int.parse(parts[0]);
+      final m = int.parse(parts[1]);
+      final d = int.parse(parts[2]);
+      if (y == year && m == month) days.add(DateTime(y, m, d));
+    }
+    final list = days.toList()..sort((a, b) => b.compareTo(a));
+    return list;
+  }
+
   void addWorkout(String type, int durationMinutes) {
     final rate = caloriesPerMinute[type] ?? 5;
     workouts.insert(
@@ -252,5 +325,9 @@ class FitnessController extends GetxController {
       _workoutsKey,
       workouts.map((w) => w.toJson()).toList(),
     );
+  }
+
+  void _saveSteps() {
+    _box.write(_stepsKey, Map<String, int>.from(stepsByDay));
   }
 }

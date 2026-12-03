@@ -6,8 +6,9 @@ import '../theme/app_colors.dart';
 
 /// Hero activity rings (Dribbble / Apple Health style): three
 /// concentric rings — Steps, Calories, Active minutes — each sweeping
-/// toward its daily goal. The hero number (steps) sits in the middle,
-/// and a legend row below shows each metric against its goal.
+/// toward its daily goal. The rings sit on the left and the three
+/// stat rows on the right, in one row. The hero number (steps) sits
+/// in the middle of the rings.
 class ActivityRings extends StatelessWidget {
   const ActivityRings({
     super.key,
@@ -38,6 +39,7 @@ class ActivityRings extends StatelessWidget {
         label: 'Steps',
         value: '$steps',
         goal: '$stepsGoal',
+        icon: Icons.directions_walk,
       ),
       _Ring(
         progress: _progress(calories, caloriesGoal),
@@ -45,6 +47,7 @@ class ActivityRings extends StatelessWidget {
         label: 'Calories',
         value: '$calories',
         goal: '$caloriesGoal kcal',
+        icon: Icons.local_fire_department,
       ),
       _Ring(
         progress: _progress(activeMinutes, activeGoal),
@@ -52,10 +55,11 @@ class ActivityRings extends StatelessWidget {
         label: 'Active',
         value: '$activeMinutes',
         goal: '$activeGoal min',
+        icon: Icons.timer,
       ),
     ];
     return Container(
-      padding: const EdgeInsets.all(20),
+      padding: const EdgeInsets.all(16),
       decoration: BoxDecoration(
         color: AppColors.surface,
         borderRadius: BorderRadius.circular(24),
@@ -69,11 +73,11 @@ class ActivityRings extends StatelessWidget {
         duration: const Duration(milliseconds: 1200),
         curve: Curves.easeOutCubic,
         builder: (context, anim, child) {
-          return Column(
+          return Row(
             children: [
               SizedBox(
-                width: 170,
-                height: 170,
+                width: 140,
+                height: 140,
                 child: CustomPaint(
                   painter: _RingsPainter(rings, anim),
                   child: Center(
@@ -84,7 +88,7 @@ class ActivityRings extends StatelessWidget {
                           '${(steps * anim).round()}',
                           style: const TextStyle(
                             color: AppColors.text,
-                            fontSize: 26,
+                            fontSize: 22,
                             fontWeight: FontWeight.w800,
                           ),
                         ),
@@ -92,7 +96,7 @@ class ActivityRings extends StatelessWidget {
                           'steps',
                           style: TextStyle(
                             color: AppColors.textSecondary,
-                            fontSize: 12,
+                            fontSize: 11,
                           ),
                         ),
                       ],
@@ -100,45 +104,52 @@ class ActivityRings extends StatelessWidget {
                   ),
                 ),
               ),
-              const SizedBox(height: 16),
-              Row(
-                mainAxisAlignment: MainAxisAlignment.spaceAround,
-                children: rings.map((r) {
-                  return Column(
-                    children: [
-                      Row(
-                        mainAxisSize: MainAxisSize.min,
+              const SizedBox(width: 16),
+              Expanded(
+                child: Column(
+                  mainAxisAlignment: MainAxisAlignment.center,
+                  children: rings.map((r) {
+                    return Padding(
+                      padding: const EdgeInsets.symmetric(vertical: 7),
+                      child: Row(
                         children: [
                           Container(
-                            width: 9,
-                            height: 9,
+                            padding: const EdgeInsets.all(7),
                             decoration: BoxDecoration(
-                              color: r.color,
+                              color: r.color.withValues(alpha: 0.12),
                               shape: BoxShape.circle,
                             ),
+                            child: Icon(r.icon, color: r.color, size: 18),
                           ),
-                          const SizedBox(width: 6),
-                          Text(
-                            r.label,
-                            style: const TextStyle(
-                              color: AppColors.text,
-                              fontSize: 13,
-                              fontWeight: FontWeight.w600,
+                          const SizedBox(width: 10),
+                          Expanded(
+                            child: Column(
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              children: [
+                                Text(
+                                  r.label,
+                                  style: const TextStyle(
+                                    color: AppColors.text,
+                                    fontSize: 13,
+                                    fontWeight: FontWeight.w600,
+                                  ),
+                                ),
+                                const SizedBox(height: 1),
+                                Text(
+                                  '${r.value} / ${r.goal}',
+                                  style: const TextStyle(
+                                    color: AppColors.textSecondary,
+                                    fontSize: 12,
+                                  ),
+                                ),
+                              ],
                             ),
                           ),
                         ],
                       ),
-                      const SizedBox(height: 4),
-                      Text(
-                        '${r.value} / ${r.goal}',
-                        style: const TextStyle(
-                          color: AppColors.textSecondary,
-                          fontSize: 12,
-                        ),
-                      ),
-                    ],
-                  );
-                }).toList(),
+                    );
+                  }).toList(),
+                ),
               ),
             ],
           );
@@ -155,6 +166,7 @@ class _Ring {
     required this.label,
     required this.value,
     required this.goal,
+    required this.icon,
   });
 
   final double progress;
@@ -162,6 +174,7 @@ class _Ring {
   final String label;
   final String value;
   final String goal;
+  final IconData icon;
 }
 
 class _RingsPainter extends CustomPainter {
